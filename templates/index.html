@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Prediction System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto;
+        }
+        button:hover {
+            background-color: #1a252f;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .api-info {
+            background-color: #e2f3f5;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 30px;
+        }
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Crop Prediction System</h1>
+        
+        <form id="predictionForm">
+            <div class="form-group">
+                <label for="nitrogen">Nitrogen (N):</label>
+                <input type="number" id="nitrogen" name="N" required step="any">
+            </div>
+            
+            <div class="form-group">
+                <label for="phosphorus">Phosphorus (P):</label>
+                <input type="number" id="phosphorus" name="P" required step="any">
+            </div>
+            
+            <div class="form-group">
+                <label for="potassium">Potassium (K):</label>
+                <input type="number" id="potassium" name="K" required step="any">
+            </div>
+            
+            <div class="form-group">
+                <label for="temperature">Temperature (°C):</label>
+                <input type="number" id="temperature" name="temperature" required step="any">
+            </div>
+            
+            <div class="form-group">
+                <label for="humidity">Humidity (%):</label>
+                <input type="number" id="humidity" name="humidity" required step="any">
+            </div>
+            
+            <div class="form-group">
+                <label for="ph">pH Level:</label>
+                <input type="number" id="ph" name="ph" required step="any" min="0" max="14">
+            </div>
+            
+            <div class="form-group">
+                <label for="rainfall">Rainfall (mm):</label>
+                <input type="number" id="rainfall" name="rainfall" required step="any">
+            </div>
+            
+            <button type="submit">Predict Crop</button>
+        </form>
+        
+        <div id="result"></div>
+        
+        <div class="api-info">
+            <h3>API Endpoints</h3>
+            <p><strong>Prediction Endpoint:</strong> <code>POST /predict</code></p>
+            <p><strong>Example Request:</strong></p>
+            <pre><code>{
+    "N": 90,
+    "P": 42,
+    "K": 43,
+    "temperature": 20.879744,
+    "humidity": 82.002744,
+    "ph": 6.502985,
+    "rainfall": 202.935536
+}</code></pre>
+            <p><strong>Example Response:</strong></p>
+            <pre><code>{
+    "predicted_crop": "rice"
+}</code></pre>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {};
+            
+            for (const [key, value] of formData.entries()) {
+                data[key] = parseFloat(value);
+            }
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `<h3>Prediction Result</h3><p>The recommended crop for your soil and climate conditions is: <strong>${result.predicted_crop}</strong></p>`;
+                resultDiv.className = 'success';
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `<h3>Error</h3><p>An error occurred: ${error.message}</p>`;
+                resultDiv.className = 'error';
+                resultDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
